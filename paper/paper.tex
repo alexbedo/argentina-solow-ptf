@@ -1,0 +1,189 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,setspace,caption,footmisc,array,tabularx,hyperref}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{natbib}
+\setcitestyle{authoryear,round}
+\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabla}\renewcommand{\refname}{Referencias}\renewcommand{\abstractname}{Resumen}\renewcommand{\appendixname}{Ap\'endice}
+\onehalfspacing
+\captionsetup{font=small,labelfont=bf}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\newcommand{\figdir}{../resultados/figuras/}
+\newcommand{\tabdir}{../resultados/tablas/}
+
+\title{Argentina frente a Australia, Canad\'a y Per\'u: ¿acumulaci\'on o productividad?\\ Contabilidad del desarrollo y Solow aumentado, 1950--2023\thanks{Us\'e IA (Claude, de Anthropic) como asistente de investigaci\'on: para ubicar y descargar la fuente de datos, escribir y depurar el c\'odigo en Python, revisar la redacci\'on y dar comentarios cr\'iticos sobre borradores. La pregunta, el dise\~no del an\'alisis, la interpretaci\'on y las conclusiones son m\'ias; verifiqu\'e los resultados y puedo explicar cada uno.}}
+\author{Alejandro Bedoya\\ \small Maestr\'ia en Econom\'ia, UCEMA --- Macroeconom\'ia III (prof. Guillermo Gallacher)}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent En 1950 el PBI per c\'apita de Argentina era 79\% del de Estados Unidos; en 2023, 37\%. Australia y Canad\'a, tambi\'en exportadores de recursos, pasaron de 103 a 89 y de 89 a 76, y Per\'u de 25 a 20. Con la Penn World Table 11.0 hago dos ejercicios complementarios: una contabilidad del desarrollo a la Jones, que mide cu\'anto de la brecha es capital, educaci\'on o productividad, y una regresi\'on de Solow aumentado con 90 pa\'ises, que predice cu\'anto debi\'o crecer cada pa\'is. La respuesta preliminar es que la brecha de nivel de Argentina con Estados Unidos en 2019 es casi toda productividad (85--91\% seg\'un el supuesto sobre la participaci\'on del capital) y que el menor ahorro y la menor educaci\'on anticipan entre 63\% y 78\% de la diferencia de crecimiento con Australia y Canad\'a. El desv\'io que el modelo no anticipa en Argentina no es estad\'isticamente distinguible de cero. Los resultados son descriptivos, no causales.
+\end{abstract}
+
+\section{Introducci\'on}
+En 1950 el PBI per c\'apita de Argentina era 79\% del de Estados Unidos; en 2023 era 37\%. Esa ca\'ida no es una regularidad de los exportadores de recursos: Australia y Canad\'a, con una dotaci\'on de recursos naturales grande, siguieron cerca de Estados Unidos (89\% y 76\% en 2023). Tampoco es solo un patr\'on regional: Per\'u, que parte de un nivel mucho m\'as bajo (25\% en 1950), toc\'o un m\'inimo de 13\% en 2001 pero se recupera desde entonces, mientras que Argentina, con su m\'inimo de 33\% en 2002, apenas se recupera.
+
+La pregunta de este trabajo es: \emph{¿cu\'anto de la ca\'ida relativa del ingreso de Argentina se explica por acumulaci\'on de capital f\'isico y humano, y cu\'anto por productividad? ¿Y cu\'anto de su crecimiento m\'as lento se anticipa con un modelo de crecimiento est\'andar?} Mi creencia previa, que viene de la literatura sobre diferencias de ingreso entre pa\'ises \citep{halljones1999,caselli2005,jones2016}, es que la mayor parte de la brecha con la frontera es productividad, y que el ahorro y la educaci\'on bajos explican solo una parte de la lentitud del crecimiento argentino.
+
+Respondo con dos herramientas que usan los mismos datos pero contestan preguntas distintas. La primera es la contabilidad del desarrollo de \citet{jones2016}, una descomposici\'on contable que no predice nada: reparte el producto por trabajador entre capital por unidad de producto, capital humano y productividad total de los factores (PTF), que queda como residuo. La segunda es el modelo de Solow aumentado de \citet{mrw1992}, que se estima con una regresi\'on de crecimiento en 90 pa\'ises y permite predecir cu\'anto debi\'o crecer cada pa\'is dado su ingreso inicial, su ahorro, su poblaci\'on y su educaci\'on. Todos los datos salen de la Penn World Table 11.0 \citep{pwt2015}.
+
+La respuesta preliminar tiene tres partes. Primero, la brecha de nivel de Argentina con Estados Unidos en 2019 es casi toda PTF, y esa conclusi\'on no cambia con la participaci\'on del capital en el ingreso entre 0,25 y 0,40. Segundo, la PTF argentina cae de forma sostenida desde 1950, mientras la de Australia y Canad\'a crece; la de Per\'u cae mucho m\'as entre 1980 y 2000 pero crece desde 2000. Tercero, el menor ahorro y el menor capital humano de Argentina anticipan 63\% de la diferencia de crecimiento con Australia y 78\% con Canad\'a, y el desv\'io restante (\,$-0{,}47$ puntos porcentuales por a\~no) est\'a a menos de medio desv\'io est\'andar de lo normal en la muestra.
+
+La contribuci\'on es modesta: no propongo un m\'etodo nuevo. Aplico dos herramientas conocidas a una comparaci\'on de cinco pa\'ises con datos actualizados (PWT 11.0), documento la sensibilidad a los supuestos y reporto con claridad qu\'e es estad\'isticamente distinguible y qu\'e no. La secci\'on 2 describe los datos, la 3 los m\'etodos, la 4 los resultados, la 5 las limitaciones y la 6 concluye. El Ap\'endice describe d\'onde y c\'omo se descargaron los datos y reporta robustez.
+
+\section{Datos}
+La fuente \'unica es la Penn World Table versi\'on 11.0 \citep{pwt2015}, que cubre 185 pa\'ises entre 1950 y 2023 (Ap\'endice A). Uso el PBI real a precios nacionales constantes (\texttt{rgdpna}), la poblaci\'on (\texttt{pop}), el empleo (\texttt{emp}), el stock de capital (\texttt{rnna}), el \'indice de capital humano (\texttt{hc}, basado en a\~nos de escolaridad y retornos a la educaci\'on), la participaci\'on de la inversi\'on en el PBI (\texttt{csh\_i}) y la participaci\'on del trabajo (\texttt{labsh}, solo para una sensibilidad).
+
+El grupo de comparaci\'on tiene cinco pa\'ises. Estados Unidos es la frontera. Australia y Canad\'a son econom\'ias de ingreso alto con una dotaci\'on de recursos naturales grande, como la de Argentina. Per\'u es un par de la regi\'on con una historia macroecon\'omica distinta. Elijo \texttt{rgdpna} porque su evoluci\'on usa tasas de crecimiento de las cuentas nacionales y es la medida adecuada para comparar trayectorias en el tiempo. Los niveles de 1950 de Argentina son poco confiables: la PWT marca ese dato como at\'ipico, y con la serie del lado de la oferta (\texttt{rgdpo}) el nivel argentino de 1950 ser\'ia 19\% del de Estados Unidos en lugar de 79\%. Por eso interpreto trayectorias y no niveles de 1950.
+
+La regresi\'on usa los 90 pa\'ises con datos completos de todas las variables entre 1960 y 2019; los cinco pa\'ises de la comparaci\'on est\'an incluidos. 1960 es la primera fecha con capital humano completo para una muestra grande.
+
+\section{M\'etodos}
+\subsection{Contabilidad del desarrollo (Jones)}
+Con una funci\'on de producci\'on $Y=K^{\alpha}(AHL)^{1-\alpha}$, el producto por trabajador se escribe
+\begin{equation}\label{eq:nivel}
+\frac{Y}{L}=\left(\frac{K}{Y}\right)^{\frac{\alpha}{1-\alpha}}\cdot\frac{H}{L}\cdot A,
+\qquad
+g_{Y/L}=\frac{\alpha}{1-\alpha}\,g_{K/Y}+g_{H/L}+g_{A},
+\end{equation}
+donde $Y/L$ es el producto por trabajador, $K/Y$ el capital sobre producto, $H/L$ el capital humano por trabajador (el \'indice \texttt{hc}), $A$ la PTF y $g_x$ la tasa de crecimiento de $x$. Uso $K/Y$ y no $K/L$ porque parte de la acumulaci\'on de capital responde a la productividad: el exponente $\alpha/(1-\alpha)$ atribuye al capital solo la parte que no viene de $A$. La PTF se calcula como residuo, $A=(Y/L)\,/\,[(K/Y)^{\alpha/(1-\alpha)}\,H/L]$. La brecha entre el pa\'is $i$ y el pa\'is $j$ es la suma de tres t\'erminos en logaritmos:
+\begin{equation}\label{eq:brecha}
+\ln\frac{y_i}{y_j}=\frac{\alpha}{1-\alpha}\ln\frac{(K/Y)_i}{(K/Y)_j}+\ln\frac{(H/L)_i}{(H/L)_j}+\ln\frac{A_i}{A_j}.
+\end{equation}
+El par\'ametro $\alpha$ es la elasticidad del producto respecto al capital y, en competencia, la participaci\'on del capital en el ingreso. Uso el valor base de \citet{jones2016}, $\alpha=1/3$, para el que $\alpha/(1-\alpha)=0{,}5$, y pruebo $0{,}25$ y $0{,}40$ como l\'imites de un rango razonable. Con $\alpha$ mayor el capital explica m\'as y la PTF queda m\'as baja. Para Argentina, la participaci\'on del trabajo de la PWT implicar\'ia $\alpha\approx0{,}54$, pero el ingreso de los trabajadores por cuenta propia se registra como capital y sobreestima $\alpha$ \citep{gollin2002}; lo reporto como l\'imite.
+
+\subsection{Solow aumentado (Mankiw, Romer y Weil)}
+El modelo parte de $Y_{it}=K_{it}^{\alpha}H_{it}^{\beta}(A_{it}L_{it})^{1-\alpha-\beta}$, con $\alpha,\beta$ las elasticidades del producto respecto al capital f\'isico y humano. Su implicancia emp\'irica es la regresi\'on de convergencia condicional,
+\begin{equation}\label{eq:reg}
+\frac{1}{T}\ln\frac{y_{i,T}}{y_{i,0}}=c+\lambda_1\ln y_{i,0}+\lambda_2\ln s_i+\lambda_3\ln(n_i+g+\delta)+\lambda_4\ln hc_i+\varepsilon_i,
+\end{equation}
+donde $y$ es el producto por trabajador (\texttt{rgdpna}/\texttt{emp}), $y_{i,0}$ el de 1960, $T=59$ a\~nos, $s_i$ el promedio 1960--2019 de la participaci\'on de la inversi\'on en el PBI, $n_i$ la tasa de crecimiento de la poblaci\'on, $g+\delta=0{,}05$ como en \citet{mrw1992}, $hc_i$ el promedio del \'indice de capital humano y $\varepsilon_i$ el residuo. Los signos esperados son $\lambda_1<0$ (convergencia), $\lambda_2>0$, $\lambda_3<0$ y $\lambda_4>0$. Dos diferencias con el art\'iculo original: la PWT no trae la tasa de inversi\'on en capital humano, as\'i que uso el nivel del \'indice \texttt{hc} en lugar de la fracci\'on de la poblaci\'on en edad de trabajar que est\'a en la escuela; y estimo por m\'inimos cuadrados ordinarios, reportando tambi\'en errores est\'andar robustos (HC1).
+
+El crecimiento \emph{predicho} de cada pa\'is es el valor ajustado. La diferencia con el observado es $\varepsilon_i$: lo que el modelo no anticipa. La contribuci\'on de cada variable a la diferencia de crecimiento entre dos pa\'ises es el coeficiente por la diferencia de sus logaritmos.
+
+\paragraph{Qu\'e responde cada herramienta.} La contabilidad de Jones es un balance: dice \emph{d\'onde} est\'a la diferencia, y siempre se cumple porque es una identidad. El Solow aumentado es un pron\'ostico: dice \emph{cu\'anto} deber\'ia haber crecido un pa\'is, y se puede contrastar con los datos. Se complementan: la primera localiza la brecha, la segunda mide cu\'anto de ella era esperable por las decisiones de acumulaci\'on.
+
+\section{Resultados}
+\subsection{La ca\'ida relativa}
+La Figura~\ref{fig:rel} muestra el PBI per c\'apita relativo a Estados Unidos. Argentina pasa de 79 en 1950 a 38 en 1990, toca 33 en 2002 y llega a 37 en 2023. Australia y Canad\'a bajan poco (de 103 a 89 y de 89 a 76). Per\'u parte de 25, cae a 14 en 1990, toca un m\'inimo de 13 en 2001 y termina en 20.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.82\linewidth]{\figdir fig1_pbi_relativo.pdf}
+\caption{PBI per c\'apita relativo a Estados Unidos (EE.UU.\ = 100), 1950--2023. Fuente: elaboraci\'on propia con la PWT 11.0 (\texttt{rgdpna}/\texttt{pop}).}\label{fig:rel}
+\end{figure}
+
+\subsection{D\'onde est\'a la brecha: contabilidad del desarrollo}
+La Tabla~\ref{tab:brecha} descompone la brecha de nivel de 2019 con $\alpha=1/3$. La productividad por trabajador de Argentina es 0,41 de la de Estados Unidos, una brecha de $-0{,}89$ en logaritmos. El capital por unidad de producto no la explica (aporta $+0{,}08$: Argentina tiene incluso algo m\'as), el capital humano aporta $-0{,}19$ y la PTF $-0{,}78$, es decir 88\% de la brecha. Contra Australia y Canad\'a la PTF pesa menos (66\% y 56\%) porque tambi\'en cuenta el capital humano. Per\'u est\'a $-1{,}63$ por debajo de Estados Unidos, y $-1{,}47$ es PTF (90\%). Argentina est\'a 0,74 por encima de Per\'u, y 0,69 es PTF.
+
+\begin{table}[ht]\centering\small
+\input{\tabdir tab1_brecha_nivel.tex}
+\caption{Descomposici\'on de la brecha de nivel del producto por trabajador, 2019, en logaritmos ($\alpha=1/3$). Los t\'erminos suman la columna ``Total'' (ecuaci\'on~\ref{eq:brecha}). Fuente: elaboraci\'on propia con la PWT 11.0.}\label{tab:brecha}
+\end{table}
+
+La Figura~\ref{fig:ptf} muestra la PTF relativa. La de Argentina baja de 124 en 1980 a 46 en 2019, y desde 1950 la posici\'on relativa de Argentina frente a Estados Unidos empeora $0{,}72$ logaritmos: mejora en capital por unidad de producto ($+0{,}46$) y en capital humano ($+0{,}16$), pero pierde $1{,}34$ en PTF. La de Per\'u cae de 73 en 1980 a 20 en 2000 y se recupera a 23 en 2019. El Ap\'endice (Tabla~\ref{tab:ga}) da la contabilidad del crecimiento por per\'iodo: entre 1980 y 2000 la PTF cae $-1{,}1\%$ anual en Argentina y $-4{,}8\%$ en Per\'u; entre 2000 y 2019 cae $-1{,}3\%$ en Argentina y crece $+1{,}8\%$ en Per\'u. Australia y Canad\'a tienen una PTF que crece entre 1950 y 2019 ($+1{,}02$ y $+0{,}75\%$ anual).
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.82\linewidth]{\figdir fig2_ptf_relativa.pdf}
+\caption{Productividad total de los factores relativa a Estados Unidos (EE.UU.\ = 100), $\alpha=1/3$. El nivel de 1950 de Argentina es poco cre\'ible; importa la trayectoria. Fuente: elaboraci\'on propia con la PWT 11.0.}\label{fig:ptf}
+\end{figure}
+
+\paragraph{Sensibilidad a $\alpha$.} La Tabla~\ref{tab:alfa} (Ap\'endice) repite el ejercicio con $\alpha\in\{0{,}25;\,1/3;\,0{,}40\}$. La parte de la brecha de Argentina con Estados Unidos que es PTF va de 85\% a 91\%, y el crecimiento anual de la PTF argentina entre 1950 y 2019 va de $-0{,}48\%$ a $-0{,}84\%$ (de $-0{,}38\%$ a $-0{,}72\%$ en Per\'u), siempre negativo, mientras el de Australia y Canad\'a es positivo. Con $\alpha$ por pa\'is calculado a partir de la participaci\'on del trabajo, la ca\'ida argentina llega a $-1{,}40\%$ anual. La conclusi\'on cualitativa no depende de $\alpha$: un $\alpha$ mayor hace caer m\'as la PTF argentina porque Argentina acumul\'o capital por unidad de producto.
+
+\subsection{Cu\'anto crecimiento se anticipa: Solow aumentado}
+La Tabla~\ref{tab:reg} reporta la regresi\'on~(\ref{eq:reg}). Los signos son los esperados. Hay convergencia condicional de alrededor de 1,3\% anual ($\lambda_1=-0{,}009$, $t=-6{,}3$): dados el ahorro, la poblaci\'on y la educaci\'on, los pa\'ises m\'as pobres en 1960 crecieron m\'as. El ahorro y el capital humano tienen coeficiente positivo, y la poblaci\'on negativo. Con errores est\'andar convencionales los cuatro coeficientes son significativos al 5\%; con errores robustos el ahorro ($t=1{,}8$) y el capital humano ($t=1{,}7$) solo lo son al 10\%, lo que pide cautela con sus magnitudes. El $R^2$ es 0,42.
+
+\begin{table}[ht]\centering\small
+\input{\tabdir tab2_regresion.tex}
+\caption{Regresi\'on de convergencia condicional, 1960--2019, 90 pa\'ises. Variable explicada: crecimiento anual medio del $\ln$ del producto por trabajador. Fuente: elaboraci\'on propia con la PWT 11.0.}\label{tab:reg}
+\end{table}
+
+La Figura~\ref{fig:conv} y la Tabla~\ref{tab:obs} comparan el crecimiento observado con el predicho. Argentina creci\'o $0{,}48\%$ anual por trabajador entre 1960 y 2019, contra $0{,}95\%$ predicho: un desv\'io de $-0{,}47$ puntos por a\~no. Eso est\'a a $0{,}46$ desv\'ios est\'andar de la muestra (percentil 20): no es significativo. Per\'u creci\'o $0{,}57\%$ contra $1{,}29\%$ predicho ($-0{,}72$; $z=-0{,}70$; percentil 12), tampoco significativo. Australia, Canad\'a y Estados Unidos est\'an m\'as cerca de la l\'inea.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.72\linewidth]{\figdir fig3_observado_vs_predicho.pdf}
+\caption{Crecimiento observado y predicho del producto por trabajador, 1960--2019 (\% anual), 90 pa\'ises. Fuente: elaboraci\'on propia con la PWT 11.0.}\label{fig:conv}
+\end{figure}
+
+\begin{table}[ht]\centering\small
+\input{\tabdir tab3_observado_predicho.tex}
+\caption{Crecimiento observado y predicho, 1960--2019 (\% anual por trabajador). Brecha = observado $-$ predicho = $\hat\varepsilon_i$ (puntos porcentuales); $z$ = brecha sobre el desv\'io del residuo (1,02 pp); percentil dentro de los 90 residuos. Fuente: elaboraci\'on propia.}\label{tab:obs}
+\end{table}
+
+La Tabla~\ref{tab:contrib} (Ap\'endice) descompone la diferencia de crecimiento de Argentina con cada pa\'is. Contra Australia, el modelo anticipa $-0{,}56$ puntos de los $-0{,}89$ observados (63\%); contra Canad\'a, $-0{,}60$ de $-0{,}77$ (78\%). El menor ahorro (14,7\% del PBI contra 28\% y 24\%) aporta $-0{,}45$ y $-0{,}35$, y el menor capital humano (2,48 contra 3,25 y 3,28) $-0{,}39$ y $-0{,}38$; el menor ingreso inicial de Argentina suma $+0{,}17$ y $+0{,}16$ por convergencia. Contra Per\'u el modelo anticipa que Argentina crece $0{,}34$ puntos menos y se observa $0{,}09$ menos: Per\'u qued\'o a\'un m\'as abajo de lo predicho.
+
+\subsection{Lectura conjunta de los dos ejercicios}
+Los resultados no se contradicen. En la contabilidad, el capital por unidad de producto de Argentina no es bajo (aporta $+0{,}08$ contra Estados Unidos), pero es una raz\'on de stock a producto y el producto es bajo: un denominador deprimido por la baja productividad eleva $K/Y$. En la regresi\'on, la variable relevante es el flujo de ahorro, que en Argentina es bajo (14,7\% del PBI, contra 24--28\% en Australia, Canad\'a y Estados Unidos). Un ahorro bajo y una productividad baja pueden convivir con un cociente capital/producto normal; por eso Solow le asigna al ahorro parte de la lentitud del crecimiento y Jones le asigna casi toda la brecha de nivel a la PTF. Con estos datos no puedo separar si el ahorro bajo causa el crecimiento lento o es consecuencia de una productividad baja y de un entorno macroecon\'omico inestable; solo que ambos rasgos aparecen juntos. El caso de Per\'u va en el mismo sentido: su PTF cae con fuerza hasta 2000 y se recupera despu\'es, lo que sugiere que la ca\'ida de la productividad no es una regularidad inevitable de la regi\'on.
+
+\section{Limitaciones y trabajo futuro}
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{Pocos pa\'ises, sin inferencia propia.} Con cinco pa\'ises no se estima el modelo por pa\'is. La regresi\'on usa 90 pa\'ises y los cinco se ubican en ella; el resultado es una lectura del patr\'on promedio, no una estimaci\'on para Argentina.
+\item \textbf{Descriptivo, no causal.} Que el ahorro y la educaci\'on bajos \emph{anticipen} parte del crecimiento lento no dice que sean su causa: pueden ser s\'intomas de lo mismo que hace caer la PTF (instituciones, inflaci\'on, volatilidad, crisis). El \'indice \texttt{hc} mezcla educaci\'on con otros factores.
+\item \textbf{La PTF es un residuo.} Depende de $\alpha$, del stock de capital estimado por la PWT y del \'indice de capital humano. Su signo es robusto en el rango considerado, su magnitud no. La participaci\'on del capital puede estar sobreestimada en Argentina.
+\item \textbf{Niveles de 1950 y promedios largos.} El nivel inicial de Argentina es sensible a la serie (rgdpna o rgdpo). Un promedio 1960--2019 oculta que Per\'u cae mucho hasta 2000 y crece despu\'es; la regresi\'on no capta esas fases.
+\item \textbf{Significatividad.} Con errores robustos, el ahorro y el capital humano son significativos solo al 10\%; el residuo de Argentina no es significativo con ninguna de las tres especificaciones del Ap\'endice.
+\end{itemize}
+Para responder la pregunta con m\'as solidez har\'ia falta: un panel por subper\'iodos que permita comparar fases (1960--1990, 1990--2019); datos hist\'oricos de instituciones, inflaci\'on y apertura comercial para explicar la PTF y no solo medirla; ampliar el grupo a Chile y Colombia; y una medida de participaci\'on del trabajo que corrija el ingreso de cuentapropistas.
+
+\section{Conclusi\'on}
+Entre 1950 y 2023 el PBI per c\'apita de Argentina cay\'o de 79\% a 37\% del de Estados Unidos, mientras el de Australia y Canad\'a baj\'o poco. La contabilidad del desarrollo muestra que la brecha de nivel con Estados Unidos en 2019 es casi toda productividad (85--91\% seg\'un $\alpha$) y que la PTF argentina cae desde 1950, algo que no ocurre en Australia y Canad\'a y que en Per\'u se concentra entre 1980 y 2000. El Solow aumentado muestra que el menor ahorro y el menor capital humano de Argentina anticipan 63--78\% de la diferencia de crecimiento con Australia y Canad\'a, y que el resto no se distingue de la variaci\'on normal entre pa\'ises. Juntos, los dos resultados sugieren que Argentina acumul\'o poco capital f\'isico y humano y, adem\'as, que su productividad cay\'o. La acumulaci\'on sola no explica la ca\'ida relativa. Son resultados preliminares y descriptivos: no identifican las causas de la ca\'ida de la PTF, que es el paso siguiente.
+
+\begin{thebibliography}{6}
+\bibitem[Caselli(2005)]{caselli2005}
+Caselli, F. (2005). Accounting for Cross-Country Income Differences. En P.~Aghion y S.~N.~Durlauf (eds.), \emph{Handbook of Economic Growth}, vol.~1A, pp.~679--741. Elsevier.
+\bibitem[Feenstra et~al.(2015)]{pwt2015}
+Feenstra, R.~C., Inklaar, R. y Timmer, M.~P. (2015). The Next Generation of the Penn World Table. \emph{American Economic Review}, 105(10), 3150--3182. Datos: Penn World Table 11.0, Groningen Growth and Development Centre, \url{https://www.ggdc.net/pwt}.
+\bibitem[Gollin(2002)]{gollin2002}
+Gollin, D. (2002). Getting Income Shares Right. \emph{Journal of Political Economy}, 110(2), 458--474.
+\bibitem[Hall y Jones(1999)]{halljones1999}
+Hall, R.~E. y Jones, C.~I. (1999). Why Do Some Countries Produce So Much More Output Per Worker Than Others? \emph{Quarterly Journal of Economics}, 114(1), 83--116.
+\bibitem[Jones(2016)]{jones2016}
+Jones, C.~I. (2016). The Facts of Economic Growth. En J.~B.~Taylor y H.~Uhlig (eds.), \emph{Handbook of Macroeconomics}, vol.~2A, pp.~3--69. Elsevier.
+\bibitem[Mankiw et~al.(1992)]{mrw1992}
+Mankiw, N.~G., Romer, D. y Weil, D.~N. (1992). A Contribution to the Empirics of Economic Growth. \emph{Quarterly Journal of Economics}, 107(2), 407--437.
+\end{thebibliography}
+
+\appendix
+\section{Datos: d\'onde y c\'omo se descargaron}
+\textbf{Fuente.} Penn World Table versi\'on 11.0, Groningen Growth and Development Centre, Universidad de Groningen (\url{https://www.ggdc.net/pwt}). Descargu\'e el archivo Excel \texttt{pwt110.xlsx} (hoja \texttt{Data}) en noviembre de 2026. Cita requerida: \citet{pwt2015}. Cobertura: 185 pa\'ises, 1950--2023. El mismo archivo alimenta las dos herramientas; no se usa ninguna otra fuente. Las variables est\'an definidas en la hoja \texttt{Legend} del archivo.
+
+\begin{table}[ht]\centering\footnotesize
+\begin{tabularx}{\linewidth}{lXXX}\toprule
+Variable (c\'odigo PWT) & Definici\'on en la PWT & Contabilidad (Jones) & Regresi\'on (Solow)\\\midrule
+PBI real (\texttt{rgdpna}) & PBI real a precios nacionales constantes de 2021 (millones de USD de 2021) & $y=$ \texttt{rgdpna}/\texttt{emp}; per c\'apita: \texttt{rgdpna}/\texttt{pop} & Explicada: $\frac{1}{T}\ln(y_{2019}/y_{1960})$; ingreso inicial $\ln y_{1960}$\\
+Poblaci\'on (\texttt{pop}) & Poblaci\'on (millones) & PBI per c\'apita & $n=\ln(pop_{2019}/pop_{1960})/59$\\
+Empleo (\texttt{emp}) & Personas ocupadas (millones) & Producto por trabajador & Producto por trabajador\\
+Capital (\texttt{rnna}) & Stock de capital a precios nacionales constantes de 2021 & $K/Y=$ \texttt{rnna}/\texttt{rgdpna} & No se usa\\
+Capital humano (\texttt{hc}) & \'Indice basado en a\~nos de escolaridad y retornos a la educaci\'on & $H/L=hc$ & Promedio 1960--2019\\
+Inversi\'on (\texttt{csh\_i}) & Participaci\'on de la formaci\'on bruta de capital en el PBI (a PPP corrientes) & No se usa & $s=$ promedio 1960--2019\\
+Part.\ del trabajo (\texttt{labsh}) & Participaci\'on de la remuneraci\'on del trabajo en el PBI & Solo para $\alpha$ por pa\'is & No se usa\\\bottomrule
+\end{tabularx}
+\caption{Variables, definiciones y uso en cada ejercicio.}\label{tab:vars}
+\end{table}
+
+\textbf{Muestra de la regresi\'on.} Los 90 pa\'ises con datos completos de \texttt{rgdpna}, \texttt{emp}, \texttt{pop}, \texttt{csh\_i} y \texttt{hc} entre 1960 y 2019 (lista en \texttt{resultados/tablas/muestra\_90\_paises.csv} del repositorio). $g+\delta=0{,}05$. La contabilidad usa los a\~nos 1950, 1980, 2000 y 2019. \textbf{Replicaci\'on.} C\'odigo y datos: \texttt{[completar con el enlace al repositorio de GitHub]}; el script \texttt{codigo/analisis.py} genera todas las figuras y tablas de este trabajo a partir de \texttt{datos/pwt110.xlsx}.
+
+\section{Resultados adicionales}
+\begin{table}[ht]\centering\small
+\input{\tabdir tabA2_sensibilidad_alfa.tex}
+\caption{Sensibilidad a $\alpha$: PTF de Argentina en 2019 (EE.UU.\ = 100), parte de la brecha de nivel con EE.UU.\ explicada por la PTF y crecimiento anual de la PTF entre 1950 y 2019 (\%). Fuente: elaboraci\'on propia.}\label{tab:alfa}
+\end{table}
+\begin{table}[ht]\centering\small
+\input{\tabdir tabA3_contabilidad_crecimiento.tex}
+\caption{Contabilidad del crecimiento por per\'iodo, $\alpha=1/3$ (puntos porcentuales por a\~no): $g_{Y/L}$ = aporte del capital por unidad de producto + capital humano + PTF. Fuente: elaboraci\'on propia con la PWT 11.0.}\label{tab:ga}
+\end{table}
+\begin{table}[ht]\centering\small
+\input{\tabdir tabA4_variables_cinco.tex}
+\caption{Variables de la regresi\'on para los cinco pa\'ises (promedios 1960--2019; $\ln y_{1960}$ en \texttt{rgdpna} por trabajador).}\label{tab:var5}
+\end{table}
+\begin{table}[ht]\centering\small
+\input{\tabdir tabA5_contribuciones.tex}
+\caption{Contribuci\'on de cada variable a la diferencia de crecimiento 1960--2019 entre Argentina y cada pa\'is (puntos porcentuales por a\~no): coeficiente por diferencia de logaritmos.}\label{tab:contrib}
+\end{table}
+\begin{table}[ht]\centering\small
+\input{\tabdir tabA6_especificaciones.tex}
+\caption{Especificaciones alternativas: (A) base; (B) sin capital humano; (C) 1985--2019. Coeficientes con estad\'istico $t$ entre par\'entesis; residuo en puntos porcentuales por a\~no y $z$ entre corchetes.}\label{tab:esp}
+\end{table}
+\end{document}
